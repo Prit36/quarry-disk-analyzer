@@ -17,7 +17,7 @@ import (
 	"quarry/internal/scan"
 )
 
-const version = "0.0.5"
+const version = "0.0.6"
 
 type patterns []string
 

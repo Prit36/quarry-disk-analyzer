@@ -1,10 +1,10 @@
 Quarry contains or links the following third-party components:
 
-MyGO v0.9.2 — https://github.com/egoist/mygo
+MyGO v0.11.1 — https://github.com/egoist/mygo
 purego v0.11.3 — https://github.com/ebitengine/purego
 go-text/typesetting v0.3.5 — https://github.com/go-text/typesetting
 golang.org/x/image v0.48.0 — https://go.googlesource.com/image
-golang.org/x/net v0.62.0 — https://go.googlesource.com/net
+golang.org/x/net v0.63.0 — https://go.googlesource.com/net
 golang.org/x/text v0.44.0 — https://go.googlesource.com/text
 golang.org/x/sys v0.50.0 — https://go.googlesource.com/sys
 Fluent UI System Icons — https://github.com/microsoft/fluentui-system-icons
