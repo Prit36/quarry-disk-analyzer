@@ -59,13 +59,13 @@ func (a *App) view(c *ui.Context) {
 		a.dropped(files)
 	}
 	root.Children(func() {
-		// One layout from the first frame: before and during a first scan
-		// the workspace is there, empty, and the results fill it in place.
+		// One layout from the first frame: the first scan's results replace
+		// the list of drives in place.
 		a.toolbar(c, pal)
 		a.infoBar(c, pal)
 		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 			if a.snap == nil {
-				a.emptyWorkspace(c, pal)
+				a.homeWorkspace(c, pal)
 			} else {
 				a.workspace(c, pal)
 			}
@@ -176,6 +176,7 @@ func (a *App) toolbar(c *ui.Context, pal palette) {
 	ui.Row(c).Height(36).Shrink(0).Padding(0, 6).Gap(4).AlignItems(ui.Center).Background(pal.chrome).BorderWidth(0, 0, 1, 0).BorderColor(pal.separator).Children(func() {
 		a.drivePicker(c)
 		a.scanButton(c)
+		a.adminButton(c)
 		vsep(c, pal)
 		if toolButton(c, "back", "arrow_left", "Back (Alt+Left)", a.canBack()) {
 			a.back()
@@ -202,8 +203,7 @@ func (a *App) locationBar(c *ui.Context, pal palette) {
 	bar := ui.Row(c).Grow(1).MinWidth(60).Height(26).Radius(4).Border(1, t.Border).Background(pal.grid).AlignItems(ui.Center).Clip()
 	bar.Children(func() {
 		if editing {
-			placeholder := "Type a folder path and press Enter to scan it"
-			field := ui.TextInput(c.Key("location"), &a.locText).Bind(&a.targetHandle).Grow(1).MinWidth(0).Height(24).Background(ui.Transparent).Border(0, ui.Transparent).Padding(0, 6).Placeholder(placeholder).Label("Location").SingleLine()
+			field := ui.TextInput(c.Key("location"), &a.locText).Bind(&a.targetHandle).Grow(1).MinWidth(0).Height(24).Background(ui.Transparent).Border(0, ui.Transparent).Padding(0, 6).Placeholder("Folder path").Label("Location").SingleLine()
 			if field.Focused() {
 				bar.Border(1, t.Focus)
 				a.locArmed = true
@@ -332,9 +332,9 @@ func (a *App) searchBox(c *ui.Context) {
 	if ext {
 		text, placeholder = &a.extFilter, "Filter this list by extension or type (Ctrl+F)"
 	}
-	ui.Row(c).Gap(0).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).Gap(0).AlignItems(ui.Center).MinWidth(0).Shrink(1).Children(func() {
 		var field ui.Element
-		box := ui.Row(c).Width(280).Height(26).Padding(0, 4, 0, 6).Gap(4).Radius(4).Border(1, t.Border).Background(t.Background).AlignItems(ui.Center)
+		box := ui.Row(c).Width(280).MinWidth(100).Shrink(1).Height(26).Padding(0, 4, 0, 6).Gap(4).Radius(4).Border(1, t.Border).Background(t.Background).AlignItems(ui.Center)
 		box.Children(func() {
 			ui.Icon(c, icons["search"]).FontSize(13).TextColor(t.TextMuted).Shrink(0)
 			field = ui.TextInput(c.Key("search"), text).Bind(&a.searchHandle).Grow(1).MinWidth(0).Background(ui.Transparent).Border(0, ui.Transparent).Padding(0).Placeholder(placeholder).Label("Search").SingleLine().Disabled(a.snap == nil)
@@ -399,7 +399,7 @@ func (a *App) searchBox(c *ui.Context) {
 			a.files.run()
 			a.focusTable = true
 		}
-		ui.ButtonBase(c.Key("search-menu")).Size(20, 26).Center().Label("Search options").Tooltip("Recent searches and search help").Children(func() {
+		ui.ButtonBase(c.Key("search-menu")).Size(20, 26).Shrink(0).Center().Label("Search options").Tooltip("Recent searches and search help").Children(func() {
 			ui.Icon(c, icons["chevron_down"]).FontSize(11).TextColor(t.TextMuted)
 		}).Menu(func(m *ui.Menu) {
 			for _, q := range a.prefs.SearchHistory {
@@ -504,7 +504,7 @@ func (a *App) tabButtons(c *ui.Context, enabled bool) {
 	for i, name := range []string{"Tree", "Files", "Extensions"} {
 		active := a.prefs.View == i
 		tab := ui.ButtonBase(c.Key("tab"+name)).Padding(0, 10).Center().Label(name + " view").Tooltip(fmt.Sprintf("%s (Ctrl+%d)", name, i+1)).Disabled(!enabled)
-		if active {
+		if active && enabled {
 			tab.BorderWidth(0, 0, 2, 0).BorderColor(t.Focus)
 		} else if enabled && tab.Hovered() {
 			tab.Background(t.SurfaceHover)

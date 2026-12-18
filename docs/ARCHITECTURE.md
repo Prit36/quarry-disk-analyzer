@@ -97,6 +97,7 @@ the coordinator then copies or compacts them without changing traversal order.
 - `insights.go`, `compare.go`, `basket.go`, `history.go`, `report.go`, `refresh.go` - Storage Insights/Folder Details, the scan comparison, the cleanup basket, opt-in scan history, the HTML report and folder refresh. Each is a modal or menu command over the existing views; their work runs on goroutines with generation counters, like File View's, and nothing is kept after the window closes except opt-in history.
 - `mapmatch.go` - which treemap tiles hold a File View match: bit sets of matched entries and their ancestors built off-thread per result set, then one lookup per tile.
 - `ops.go` - file operations through `internal/platform`, each re-validating the on-disk entry first, then updating the index copy-on-write.
+- `home.go` - the table of drives and recent folders shown in the workspace until there are results.
 - `view.go`, `tables.go`, `dialogs.go` - layout, grids and modal dialogs.
 - `prefs.go` - persisted settings (atomic write on close).
 

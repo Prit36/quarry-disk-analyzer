@@ -80,6 +80,16 @@ func TestShowcaseScreenshots(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	for _, theme := range []string{"dark", "light"} {
+		a := homeApp(t)
+		a.prefs.Theme = map[string]string{"dark": "Dark", "light": "Light"}[theme]
+		a.admin, a.shellIcons = false, loadShellIcons()
+		tt := ui.NewTester(a.view, 1280, 800)
+		tt.SetDark(theme == "dark")
+		tt.SetScale(1.5)
+		tt.Frame()
+		shot(tt, "home-"+theme+".png")
+	}
 	for _, theme := range []string{"dark"} {
 		t.Setenv("QUARRY_CONFIG_DIR", t.TempDir())
 		a := newApp()

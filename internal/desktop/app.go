@@ -44,6 +44,7 @@ type App struct {
 
 	// Scanning.
 	target     string // the folder the last scan was started on
+	home       homeModel
 	scanning   bool
 	progress   *scan.Progress
 	scanStart  time.Time
@@ -307,7 +308,11 @@ func (a *App) startScan() {
 			}
 			if err != nil {
 				if errors.Is(err, context.Canceled) {
-					a.notify("Scan stopped. The previous results are unchanged.")
+					if a.snap == nil {
+						a.notify("Scan stopped.")
+					} else {
+						a.notify("Scan stopped. The previous results are unchanged.")
+					}
 				} else {
 					a.fail("Scan failed: %v", err)
 				}
@@ -405,6 +410,11 @@ func (a *App) restartElevated() {
 	if a.base != nil && a.source == "" {
 		path = a.base.Root
 	}
+	a.elevate(path)
+}
+
+// elevate starts an elevated Quarry that scans path, and closes this one.
+func (a *App) elevate(path string) {
 	go func() {
 		if err := platform.RelaunchElevated(path); err != nil {
 			a.post(func() { a.fail("Administrator restart was canceled or failed: %v", err) })

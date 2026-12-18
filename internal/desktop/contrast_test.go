@@ -55,6 +55,8 @@ func TestThemeContrast(t *testing.T) {
 			text("error text", th.Danger, panels, minRatioText, minLcText)
 			text("warning icon", th.Warning, rows, minRatioGraphic, 0)
 			text("button text", th.AccentText, []bg{{"accent", th.Accent}, {"accent hover", th.AccentHover}, {"accent pressed", th.AccentPressed}}, minRatioText, minLcText)
+			normal, hover, pressed, label := primaryColors(th)
+			text("scan button", label, []bg{{"fill", normal}, {"hover", hover}, {"pressed", pressed}}, minRatioText, minLcText)
 			text("disabled controls", disabledColor(th), panels[:3], minRatioDisabled, 0)
 			text("focus indicator", th.Focus, panels, minRatioGraphic, 0)
 			text("share bar", pal.bar, []bg{{"grid", pal.grid}, {"selected row", pal.selected}}, minRatioGraphic, 0)

@@ -21,7 +21,11 @@ See [publication notes](docs/PUBLISHING.md) for source, history and release chec
 
 ## Layout
 
-From top to bottom: the toolbar (the drive or folder to scan, Scan, back, forward, up, the location and search), the info bar, the view tabs with the controls of the view shown, the table with the file types panel beside it in Tree View, the treemap and the status bar. The window has this layout from the start; before the first scan the table and treemap are empty. Choosing a drive in the drop-down only selects it; Scan (F5) starts, and is Stop while a scan runs.
+From top to bottom: the toolbar (the drive or folder to scan, Scan, back, forward, up, the location and search), the info bar, the view tabs with the controls of the view shown, the table with the file types panel beside it in Tree View, the treemap and the status bar. Choosing a drive in the drop-down only selects it; Scan (F5) starts, and is Stop while a scan runs.
+
+Before a scan the window has the same layout without the treemap, and the table lists the drives, with their used and free space, and recent folders: select one and press Scan, or double-click it. While Quarry is not elevated, **Run as administrator** beside Scan restarts it through UAC and scans what is selected.
+
+<img src="docs/screenshots/home-dark.png" alt="Quarry before a scan: two drives with usage bars and recent folders in the table, Scan and Run as administrator in the toolbar">
 
 - **Info bar** - one line of labeled values: the drive's use as a bar in three parts (the scan, used space the scan does not list or the rest of the drive, free space), percent used, free space of capacity (in the warning color at 90 % or more), file system, what the scan holds, its file and folder counts, and the method and time it took; then anything that makes the results differ from the disk (partial scan, skipped entries, unreadable items, an active filter). While scanning it shows progress, counts and elapsed time.
 - **Tree** - the folder hierarchy below the current location, sorted by size, with each entry's share of its parent as a bar beside its name. Right/Left expand and collapse (Shift for the whole subtree, bounded at 200,000 rows), Enter or double-click expands folders and opens files, Backspace or Alt+Up goes up.
@@ -68,7 +72,7 @@ Tools → Advanced Search builds such a query from fields. The scope is shown ne
 
 ## Scanning
 
-As administrator, whole NTFS drives are read directly from the master file table (seconds for millions of files). Otherwise - and for folders, FAT/exFAT and network drives - Quarry enumerates directories with `FILE_ID_BOTH_DIR_INFO`. The info bar names the method used and the time it took (Read by), and its tooltip why MFT reading was not possible; Options → Restart as Administrator relaunches through UAC.
+As administrator, whole NTFS drives are read directly from the master file table (seconds for millions of files). Otherwise - and for folders, FAT/exFAT and network drives - Quarry enumerates directories with `FILE_ID_BOTH_DIR_INFO`. The info bar names the method used and the time it took (Read by), and its tooltip why MFT reading was not possible; Run as administrator in the toolbar, or Options → Restart as Administrator, relaunches through UAC.
 
 Sizes: **Size** is the logical length of files, **Allocated** the disk space they occupy (smaller for compressed or sparse files). View → Size Metric, or a column header's right-click menu, chooses which one percentages, default sorting and the treemap use. Hard links are counted once, junctions and symbolic links are not followed, and unreadable folders are reported (in the info bar, and Tools → Scan Issues, where Retry reads the selected item's folder again and Restart as Administrator is one click away). The volume's used space also contains filesystem overhead, so it is shown separately (Tools → Scan Information).
 
@@ -106,4 +110,4 @@ powershell -File scripts/build.ps1            # tests, vet, MyGO checks, install
 powershell -File scripts/build.ps1 -Portable  # build/portable/Quarry.exe
 ```
 
-Go 1.27.4 or later; no cgo. The screenshots are rendered from sample data: `QUARRY_SHOTS=docs/screenshots go test ./internal/desktop -run Showcase`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [CHANGELOG.md](CHANGELOG.md).
+Go 1.27.5 or later; no cgo. The screenshots are rendered from sample data: `QUARRY_SHOTS=docs/screenshots go test ./internal/desktop -run Showcase`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [CHANGELOG.md](CHANGELOG.md).

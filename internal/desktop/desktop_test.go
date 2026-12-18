@@ -276,7 +276,7 @@ func TestStartsEmptyWithoutScanning(t *testing.T) {
 	if len(a.drives) > 0 && !tt.HasText(a.targetLabel()) {
 		t.Fatalf("target %s not shown in %q", a.target, tt.Texts())
 	}
-	for _, want := range []string{"Scan", "Tree", "Name", "Treemap"} {
+	for _, want := range []string{"Scan", "Tree", "Name"} {
 		if !tt.HasText(want) {
 			t.Fatalf("missing %q in %q", want, tt.Texts())
 		}

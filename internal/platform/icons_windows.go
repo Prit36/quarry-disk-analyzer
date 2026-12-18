@@ -21,7 +21,7 @@ func StockIcons() map[string]image.Image {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
 		stockIconImages = make(map[string]image.Image)
-		for name, identifier := range map[string]uintptr{"file": 0, "folder": 3, "drive": 8} {
+		for name, identifier := range map[string]uintptr{"file": 0, "folder": 3, "drive": 8, "shield": 77} {
 			if icon := renderStockIcon(identifier, 48); icon != nil {
 				stockIconImages[name] = icon
 			}

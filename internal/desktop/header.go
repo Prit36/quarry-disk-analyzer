@@ -110,39 +110,69 @@ func (a *App) drivePicker(c *ui.Context) {
 
 // scanButton is the only scan button: Scan, or Stop while scanning.
 func (a *App) scanButton(c *ui.Context) {
-	t := c.Theme()
-	label, icon, tip := "Scan", "arrow_clockwise", "Scan "+a.target+" (F5)"
 	if a.scanning {
-		label, icon, tip = "Stop", "stop", "Stop scanning (Esc)"
+		if a.toolbarButton(c, "scan", "Stop", "Stop scanning (Esc)", false, true, func(ui.Color) {
+			ui.Icon(c, icons["stop"]).FontSize(13).TextColor(c.Theme().Danger)
+		}) {
+			a.stopScan()
+		}
+		return
 	}
-	enabled := a.scanning || a.can("scan.rescan")
-	b := ui.ButtonBase(c.Key("scan")).Height(26).Padding(0, 10, 0, 8).Gap(6).Radius(4).Border(1, t.Border).AlignItems(ui.Center).Shrink(0).Label(label).Tooltip(tip).Disabled(!enabled)
-	color := t.Text
+	if a.toolbarButton(c, "scan", "Scan", "Scan "+a.target+" (F5)", true, a.can("scan.rescan"), func(color ui.Color) {
+		ui.Icon(c, icons["arrow_clockwise"]).FontSize(13).TextColor(color)
+	}) {
+		a.exec("scan.rescan")
+	}
+}
+
+// adminButton restarts Quarry elevated to scan the target; it is there only
+// while Quarry is not elevated.
+func (a *App) adminButton(c *ui.Context) {
+	if a.admin {
+		return
+	}
+	if a.toolbarButton(c, "admin", "Run as administrator", "Restart as administrator and scan "+a.target, false, a.can("opt.admin"), func(ui.Color) {
+		if b := a.shellIcons["shield"]; b != nil {
+			ui.Image(c, b).Size(16, 16).Shrink(0)
+		}
+	}) {
+		a.exec("opt.admin")
+	}
+}
+
+// primaryColors are the fills of the Scan button. The light theme's accent
+// is a pale selection tint, too weak for it.
+func primaryColors(t *ui.Theme) (normal, hover, pressed, text ui.Color) {
+	if t.Dark {
+		return t.Accent, t.AccentHover, t.AccentPressed, t.AccentText
+	}
+	black := ui.Hex("#000000")
+	return t.Focus, t.Focus.Mix(black, .12), t.Focus.Mix(black, .24), ui.Hex("#FFFFFF")
+}
+
+func (a *App) toolbarButton(c *ui.Context, key, label, tip string, primary, enabled bool, icon func(ui.Color)) bool {
+	t := c.Theme()
+	b := ui.ButtonBase(c.Key(key)).Height(26).Padding(0, 10, 0, 8).Gap(6).Radius(4).Center().Shrink(0).Label(label).Tooltip(tip).Disabled(!enabled)
+	normal, hover, pressed, color := primaryColors(t)
+	if !primary || !enabled {
+		normal, hover, pressed, color = t.Surface, t.SurfaceHover, t.SurfacePressed, t.Text
+		b.Border(1, t.Border)
+	}
 	switch {
 	case !enabled:
 		color = disabledColor(t)
 	case b.Pressed():
-		b.Background(t.SurfacePressed)
+		b.Background(pressed)
 	case a.hovered(b):
-		b.Background(t.SurfaceHover)
+		b.Background(hover)
 	default:
-		b.Background(t.Surface)
+		b.Background(normal)
 	}
 	b.Children(func() {
-		ic := color
-		if a.scanning {
-			ic = t.Danger
-		}
-		ui.Icon(c, icons[icon]).FontSize(13).TextColor(ic)
+		icon(color)
 		ui.Text(c, label).TextColor(color).SingleLine()
 	})
-	if b.Clicked() {
-		if a.scanning {
-			a.stopScan()
-		} else {
-			a.exec("scan.rescan")
-		}
-	}
+	return enabled && b.Clicked()
 }
 
 // Info bar.
@@ -152,7 +182,6 @@ func (a *App) scanButton(c *ui.Context) {
 // what the scan holds, its counts and method, then anything that makes the
 // results differ from the disk. Nothing here is repeated elsewhere.
 func (a *App) infoBar(c *ui.Context, pal palette) {
-	t := c.Theme()
 	ui.Row(c).Height(28).Shrink(0).Padding(0, 10).Gap(10).AlignItems(ui.Center).Background(pal.chrome).BorderWidth(0, 0, 1, 0).BorderColor(pal.separator).Clip().Children(func() {
 		switch {
 		case a.scanning:
@@ -162,9 +191,7 @@ func (a *App) infoBar(c *ui.Context, pal palette) {
 		default:
 			if d, ok := a.driveOf(a.target); ok {
 				a.driveUsage(c, pal, d, 0)
-				infoSep(c, pal)
 			}
-			ui.Text(c, "Not scanned").TextColor(t.TextMuted).SingleLine().MinWidth(0).Shrink(1)
 		}
 	})
 }
@@ -367,49 +394,4 @@ func (a *App) scanConditions(c *ui.Context, pal palette) {
 			a.clearFilter()
 		}
 	}
-}
-
-// Before results.
-
-// emptyWorkspace is the workspace before there are results: the same tabs,
-// table header and treemap pane, empty, with one line saying what fills
-// them. A first scan's results replace it in place.
-func (a *App) emptyWorkspace(c *ui.Context, pal palette) {
-	t := c.Theme()
-	msg := "Nothing scanned yet. Choose a drive or folder in the toolbar and press Scan (F5)."
-	if !a.admin {
-		msg += "\nScans of NTFS drives are much faster as administrator (Options → Restart as Administrator)."
-	}
-	if a.scanning {
-		msg = "The results appear here when the scan finishes."
-	}
-	data := func() {
-		ui.Column(c).Fill().MinHeight(0).Children(func() {
-			ui.Row(c).Height(30).Shrink(0).Padding(0, 6).Gap(2).AlignItems(ui.Stretch).Background(pal.chrome).BorderWidth(0, 0, 1, 0).BorderColor(pal.separator).Children(func() {
-				a.tabButtons(c, false)
-			})
-			prev := c.Theme()
-			c.SetTheme(a.gridTheme(prev))
-			cols, _ := visibleColumns(treeColumns, a.prefs.TreeHidden)
-			ui.Table(c.Key("tree-empty"), &a.tree.list, cols, 0, func(int, int) {}).Grow(1).MinHeight(0).Background(pal.grid).Children(func() {
-				ui.Text(c, msg).TextColor(t.TextMuted).Absolute().Top(t.Space(8) + 8).Left(12).MaxWidth(720)
-			})
-			c.SetTheme(prev)
-		})
-	}
-	mapPane := func() {
-		ui.Column(c).Fill().MinHeight(0).Children(func() {
-			ui.Row(c).Height(28).Shrink(0).Padding(0, 6, 0, 10).AlignItems(ui.Center).Background(pal.chrome).BorderWidth(1, 0, 1, 0).BorderColor(pal.separator).Children(func() {
-				ui.Text(c, "Treemap").TextColor(t.TextMuted).SingleLine()
-			})
-			ui.Box(c).Grow(1).Background(pal.grid)
-		})
-	}
-	ui.Column(c).Fill().MinHeight(0).Children(func() {
-		if a.prefs.ShowTreemap {
-			ui.SplitVerticalPercent(c.Key("split"), &a.prefs.TreemapPct, data, mapPane).Grow(1).MinHeight(0)
-		} else {
-			data()
-		}
-	})
 }
