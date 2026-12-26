@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 0.0.7 - 2026-12-26
 
 - Before a scan the table lists the drives, with used and free space, and recent folders, instead of instructions; the treemap pane appears with the results. Scan is the highlighted button of the toolbar, and Run as administrator is beside it while Quarry is not elevated.
 - Use Go 1.27.5 and refresh dependencies (`golang.org/x/sys`, `image`, `net`, `text`, `crypto`, `klauspost/compress`); MyGO 0.11.1 is already the latest.
